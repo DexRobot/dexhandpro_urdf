@@ -37,6 +37,14 @@ velocity_policy: min
 # 80 = wrist/arm, 30 = finger proximal, 20 = finger distal.
 # effort: null means "unknown, do not write" -- postprocess.py leaves the URDF
 # at 0 and validate.py keeps reporting it.
+#
+# kv vs isaac_damping.  kv is the MuJoCo position-actuator velocity gain and
+# stays 10.  Isaac cannot use it: PhysX's drive is an implicit spring-damper,
+# and for the finger links (inertia ~1e-4..2e-5 kg*m^2) kv=10 gives a damping
+# ratio zeta = kv / (2*sqrt(kp*I)) of ~100-240, which saturates the implicit
+# drive -- the effective stiffness collapses to ~kp/25 and gravity sags the
+# joints by 3-18 deg at the default 60 Hz step.  isaac_damping is picked for
+# zeta ~ 1 instead (2*sqrt(kp*I)); see isaac/README.md, "Driving the joints".
 classes:
   arm_forearm:
     # arm_joint5: forearm roll, driven by the robot arm, not by the hand.
@@ -45,6 +53,7 @@ classes:
     frictionloss: 0.6
     kp: 80
     kv: 10
+    isaac_damping: 1.8
     effort: null
   arm_wrist:
     # arm_joint6/7: driven by the two linear pushers inside arm_link5.
@@ -56,6 +65,7 @@ classes:
     frictionloss: 0.6
     kp: 80
     kv: 10
+    isaac_damping: 1.8
     effort: 6.0
   finger_proximal:
     # Finger motor: rated 313.5 mNm, stall 2.56 N*m, no-load 135 rpm (810 deg/s).
@@ -71,12 +81,14 @@ classes:
     frictionloss: 0.3
     kp: 30
     kv: 10
+    isaac_damping: 0.1
     effort: 1.5
   finger_distal:
     damping: 0.3
     frictionloss: 0.3
     kp: 20
     kv: 10
+    isaac_damping: 0.05
     effort: 1.5
 
 # The 23 actuated joints per hand. lower/upper come from the current URDF and
@@ -85,8 +97,13 @@ classes:
 # velocity.flex   = closing / curling direction, peak speed from the bench test
 # velocity.extend = opening / straightening direction
 # source: measured = from the joint speed test sheet; derived = computed here
-# coupled_with: this joint is mechanically driven by another one (follower), so
-#               it must keep the same effort/velocity -- not an independent motor.
+# coupled_with: this joint shares a driver with another one and is NOT an
+#               independent motor, so it keeps the same effort/velocity. For the
+#               four-finger distal pair the sequencing is done by hand firmware:
+#               the follower only moves once the primary has stalled, which the
+#               model cannot express (it treats both as independent joints).
+#               Measured on hardware 2026-12-14: commanding the distal joint
+#               10 deg moved the primary ~9.4 deg and the follower ~0.1 deg.
 joints:
   # --- wrist / arm ---
   - suffix: arm_joint5
@@ -160,29 +177,34 @@ joints:
     class: finger_proximal
     lower: -0.104719755
     upper: 0.436332313
-    velocity: {flex: 127.0, extend: 128.8}      # 近端, dual-motor driven
-    source: measured
+    # 四指侧摆 (mpp): the bench sheet has a 侧摆 row only for the thumb, so there
+    # is no measurement for this joint. Conservative stand-in: the slowest
+    # measured four-finger speed (same as the 近端 row).
+    velocity: {flex: 127.0, extend: 128.8}
+    source: derived
+    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
   - suffix: if_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}      # 中端
+    # 近端 row: 127.0 / 128.8 deg/s over ~86 deg travel (~= the 84 deg range).
+    velocity: {flex: 127.0, extend: 128.8}
     source: measured
   - suffix: if_pip_joint
     class: finger_distal
     lower: 0
     upper: 1.58824962
-    # The sheet's "远端" row (342.1 / 300.9 deg/s over a 175 deg travel) covers
-    # pip AND dip together: 91 + 84 deg equals that travel, and its peak/average
-    # ratio is exactly 2x the other rows'. Halved here for a 1:1 coupling.
-    velocity: {flex: 171.05, extend: 150.45}
-    source: derived
-    note: half of the measured distal-group speed (pip + dip share one motor)
+    # 中端 row: 173.6 / 304.0 deg/s over ~88 deg travel (~= the 91 deg range).
+    # The sheet's 远端 row (342.1 / 300.9) is the SDK's DistalCoupled reading; in
+    # flexion it is the sum of pip and dip (2 x 173.6 = 347), consistent with
+    # this per-joint 中端 value.
+    velocity: {flex: 173.6, extend: 304.0}
+    source: measured
   - suffix: if_dip_joint
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 171.05, extend: 150.45}
+    velocity: {flex: 173.6, extend: 304.0}
     source: derived
     coupled_with: if_pip_joint
 
@@ -191,24 +213,25 @@ joints:
     lower: -0.436332313
     upper: 0.436332313
     velocity: {flex: 127.0, extend: 128.8}
-    source: measured
+    source: derived
+    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
   - suffix: mf_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}
+    velocity: {flex: 127.0, extend: 128.8}
     source: measured
   - suffix: mf_pip_joint
     class: finger_distal
     lower: 0
     upper: 1.58824962
-    velocity: {flex: 171.05, extend: 150.45}
-    source: derived
+    velocity: {flex: 173.6, extend: 304.0}
+    source: measured
   - suffix: mf_dip_joint
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 171.05, extend: 150.45}
+    velocity: {flex: 173.6, extend: 304.0}
     source: derived
     coupled_with: mf_pip_joint
 
@@ -217,24 +240,25 @@ joints:
     lower: -0.436332313
     upper: 0.104719755
     velocity: {flex: 127.0, extend: 128.8}
-    source: measured
+    source: derived
+    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
   - suffix: rf_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}
+    velocity: {flex: 127.0, extend: 128.8}
     source: measured
   - suffix: rf_pip_joint
     class: finger_distal
     lower: 0
     upper: 1.58824962
-    velocity: {flex: 171.05, extend: 150.45}
-    source: derived
+    velocity: {flex: 173.6, extend: 304.0}
+    source: measured
   - suffix: rf_dip_joint
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 171.05, extend: 150.45}
+    velocity: {flex: 173.6, extend: 304.0}
     source: derived
     coupled_with: rf_pip_joint
 
@@ -243,23 +267,24 @@ joints:
     lower: -0.436332313
     upper: 0.0698131701
     velocity: {flex: 127.0, extend: 128.8}
-    source: measured
+    source: derived
+    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
   - suffix: lf_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}
+    velocity: {flex: 127.0, extend: 128.8}
     source: measured
   - suffix: lf_pip_joint
     class: finger_distal
     lower: 0
     upper: 1.58824962
-    velocity: {flex: 171.05, extend: 150.45}
-    source: derived
+    velocity: {flex: 173.6, extend: 304.0}
+    source: measured
   - suffix: lf_dip_joint
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 171.05, extend: 150.45}
+    velocity: {flex: 173.6, extend: 304.0}
     source: derived
     coupled_with: lf_pip_joint

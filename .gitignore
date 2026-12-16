@@ -13,3 +13,10 @@ MUJOCO_LOG.TXT
 
 # Machine-local Claude Code permission grants
 .claude/settings.local.json
+
+# Output of isaac/verify_isaac.py, rewritten on every run
+verify_report.json
+
+# Isaac Sim import output, regenerated when importing isaac/*.urdf
+isaac/DexHand021pro_urdf_*/
+*.usd

@@ -1,6 +1,6 @@
 <package format="2">
   <name>021pro_Ass_urdf</name>
-  <version>1.0.0</version>
+  <version>1.3.0</version>
   <description>
     <p>URDF Description package for 021pro_Ass_urdf</p>
     <p>This package contains configuration data, 3D models and launch files

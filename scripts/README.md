@@ -33,7 +33,16 @@ python scripts/sync_mjcf.py                          # dry run
 python scripts/sync_mjcf.py --write                  # range, ctrlrange, kp, kv
 python scripts/sync_mjcf.py --damping --write        # + damping/frictionloss
 python scripts/sync_mjcf.py --damping --prune-classes --write
+
+python scripts/make_isaac_urdf.py                    # write isaac/ for Isaac Sim
+python scripts/make_isaac_urdf.py --absolute         # file:// URLs instead of relative
+python scripts/make_isaac_urdf.py --check            # verify an existing isaac/
 ```
+
+`make_isaac_urdf.py` emits `isaac/`: the URDFs with mesh paths Isaac can resolve
+(only that changes), plus `drive_config.json` (stiffness/damping, which URDF
+cannot carry) and `contact_excludes.json`. See `isaac/README_EN.md` for the import
+and drive-setup checklist.
 
 All scripts default to the package root (their parent directory); pass
 `--root DIR` to run against another checkout. `postprocess.py` and
@@ -64,7 +73,7 @@ and a `source` tag:
     class: finger_proximal
     lower: -0.0523598776
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}   # deg/s, from the bench test
+    velocity: {flex: 127.0, extend: 128.8}   # deg/s, from the bench test
     source: measured                          # measured | derived | unknown
 ```
 
