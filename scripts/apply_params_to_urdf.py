@@ -9,9 +9,9 @@ command instead of manual edits that would be lost on the next export.
 Edits are line-based and only touch lines whose values actually change, so the
 diff stays minimal and the rest of the generated file is untouched.
 
-    python scripts/postprocess.py            # dry run, show what would change
-    python scripts/postprocess.py --write    # apply
-    python scripts/postprocess.py --write --velocity-policy max
+    python scripts/apply_params_to_urdf.py            # dry run, show what would change
+    python scripts/apply_params_to_urdf.py --write    # apply
+    python scripts/apply_params_to_urdf.py --write --velocity-policy max
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import params as P  # noqa: E402
+import _params as P  # noqa: E402
 
 LIMIT_RE = re.compile(r"^(?P<indent>\s*)<limit\s(?P<attrs>[^/>]*)/>\s*$")
 JOINT_RE = re.compile(r'<joint\s+name="(?P<name>[^"]+)"')
@@ -153,7 +153,7 @@ def main() -> int:
     if not total:
         print("\nnothing to do -- URDF already matches params/joints.yaml")
     elif args.write:
-        print(f"\nwrote {total} line(s); run scripts/validate.py to confirm")
+        print(f"\nwrote {total} line(s); run scripts/validate_models.py to confirm")
     else:
         print(f"\ndry run: {total} line(s) would change, re-run with --write to apply")
     return 0

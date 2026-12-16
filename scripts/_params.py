@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shared loading and resolution of params/joints.yaml.
 
-Used by postprocess.py, sync_mjcf.py and validate.py so that all three agree on
+Used by apply_params_to_urdf.py, apply_params_to_mjcf.py and validate_models.py so that all three agree on
 what a parameter means. Kept dependency-free apart from PyYAML.
 """
 
@@ -60,7 +60,6 @@ def resolve(params: dict) -> dict[str, dict]:
             # scope: "hand" = driven by this hand; "external" = belongs to the
             # host robot arm, so missing values are expected, not a gap.
             "scope": entry.get("scope", "hand"),
-            "coupled_with": entry.get("coupled_with"),
             "note": entry.get("note", ""),
             "entry": entry,
         }

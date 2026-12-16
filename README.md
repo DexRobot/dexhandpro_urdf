@@ -115,7 +115,7 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 | 手指远端 | `*_pip`、`*_dip`、`tf_pip` | 1.5 | 20 | 10 |
 | 臂侧 | `arm_joint5` | — | 80 | 10 |
 
-- **velocity**：逐关节实测值，写在 URDF `<limit velocity>` 中（rad/s；弯曲/伸展取较小值，见 `params/joints.yaml` 的 `velocity_policy`）
+- **velocity**：逐关节速度限值（实测或推导，见 `source`），写在 URDF `<limit velocity>` 中（rad/s；弯曲/伸展取较小值，见 `params/joints.yaml` 的 `velocity_policy`）
 - **kp / kv**：不在 URDF 标准内，不能随 URDF 传递；MuJoCo 中已写在执行器上，Isaac Sim 中需按 `isaac/drive_config.json` 设置（其中 damping 用的是 `isaac_damping`，不是这里的 kv，原因见「在 Isaac Sim 中使用」）
 - **`arm_joint5`**（前臂自转）属机械臂侧，本包不提供其 effort/velocity（URDF 中保持 0）
 
@@ -125,10 +125,10 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 
 ```bash
 # 1. 改 params/joints.yaml
-python scripts/postprocess.py --write     # 注入 urdf/*.urdf（effort / velocity）
-python scripts/sync_mjcf.py --write       # 同步 mujoco/*.xml（range / ctrlrange / kp / kv）
-python scripts/make_isaac_urdf.py         # 重新生成 isaac/
-python scripts/validate.py                # 校验四方一致（URDF / MJCF / config / params）
+python scripts/apply_params_to_urdf.py --write     # 注入 urdf/*.urdf（effort / velocity）
+python scripts/apply_params_to_mjcf.py --write       # 同步 mujoco/*.xml（range / ctrlrange / kp / kv）
+python scripts/generate_isaac_bundle.py         # 重新生成 isaac/
+python scripts/validate_models.py                # 校验四方一致（URDF / MJCF / config / params）
 ```
 
 详见 [`scripts/README.md`](scripts/README.md)。
@@ -273,14 +273,15 @@ xmllint --noout \
 
 ## 在 Isaac Sim 中使用
 
-`isaac/` 提供 Isaac Sim 可直接导入的模型副本与驱动配置，由 `scripts/make_isaac_urdf.py` 从 `urdf/` 和 `params/joints.yaml` 生成。
+`isaac/` 提供 Isaac Sim 可直接导入的模型副本与驱动配置，由 `scripts/generate_isaac_bundle.py` 从 `urdf/` 和 `params/joints.yaml` 生成。
 
 | 文件 | 说明 |
 | --- | --- |
 | `isaac/DexHand021pro_urdf_right.urdf` / `_left.urdf` | 与 `urdf/` 的唯一区别是网格路径：`package://...` 改为相对路径 `../meshes/...`（Isaac 的 URDF 导入器不是 ROS 工具，不解析 `package://`） |
 | `isaac/drive_config.json` | 每个关节的 stiffness、damping、maxForce、maxVelocity 与限位 |
 | `isaac/contact_excludes.json` | 自碰撞排除对（取自 MJCF 的 contact exclude，每手 168 对） |
-| `isaac/verify_isaac.py` | 无头验证脚本：导入 → 设驱动 → 零位保持测试 |
+| `isaac/verify_isaac.py` | 无头验证脚本：导入 → 设驱动 → 零位保持测试（`--self-collision` 开启指间/指掌碰撞） |
+| `isaac/setup_self_collision.py` | 导入后自碰撞设置：开启 articulation 自碰撞、应用过滤对、调小 contactOffset |
 | `isaac/README.md` / `README_EN.md` | 导入步骤、驱动配置清单、已知限制（中文 / English） |
 
 ### 导入
@@ -289,7 +290,7 @@ Isaac Sim 菜单 **File → Import…**，选择 `isaac/DexHand021pro_urdf_right
 
 - **Fix Base**：勾选（手固定在空间中）
 - **Merge Fixed Joints**：取消勾选（保留 10 个触觉固定关节，共 34 个 link）
-- **Self Collision**：不勾选
+- **Self Collision**：不勾选（需要指间碰撞时用 `setup_self_collision.py` 三步配置，见 `isaac/README.md`「自碰撞」；只勾选会乱抖/卡住）
 - **Default Drive Type**：选 **Force**
 
 ### 关节驱动参数
@@ -312,6 +313,8 @@ URDF `<limit>` 的 `effort` / `velocity` 由导入器映射为 drive 的 `maxFor
 
 ```bash
 D:\IsaacSim\python.bat isaac\verify_isaac.py --side right --dx12
+# 需要手指之间/手指与手掌碰撞时：
+D:\IsaacSim\python.bat isaac\verify_isaac.py --side right --self-collision --dx12
 ```
 
 详细步骤与自碰撞处理见 [`isaac/README.md`](isaac/README.md)。
@@ -319,10 +322,10 @@ D:\IsaacSim\python.bat isaac\verify_isaac.py --side right --dx12
 ## 与真机的差异与已知限制
 
 - **腕部差动**：`arm_joint6/7` 由前臂内两根推杆差动驱动（`tau6 = 33mm * (F1 + F2)`，`tau7 = 29mm * (F2 - F1)`），模型里是两个独立旋转关节，二者不能同时达到各自最大力矩。
-- **四指远端固件顺序**：`pip` / `dip` 由手内固件顺序控制（primary 堵转后 follower 才动），模型按两个独立关节处理；四个 `*_dip` 在参数表中标注为跟随 `*_pip`。
+- **四指远端固件顺序**：`pip` / `dip` 由手内固件顺序控制（primary 堵转后 follower 才动）。模型按两个独立的关节处理，各有自己的限位和实测速度，可分别控制。
 - **`arm_joint5`（前臂自转）属机械臂侧**：推杆在它下游，本包不提供其 effort/velocity（URDF 中保持 0）。
 - **触觉链接 `*_tac_link` 是刚体**，无传感器模型。
-- **数值来源**：`velocity` 来自关节速度实测；手指 `effort` 为推导值（0.8~2.0 N·m 区间取 1.5）；腕部 `effort` 6.0 N·m 为几何推导。详见 `params/joints.yaml` 的注释与 `source` 字段。
+- **数值来源**：`velocity` 来自关节速度测量（部分为推导值，见 `source`）；手指 `effort` 为推导值（0.8~2.0 N·m 区间取 1.5）；腕部 `effort` 6.0 N·m 为几何推导。详见 `params/joints.yaml` 的注释与 `source` 字段。
 - **碰撞网格等于视觉网格**（`arm_link5` 约 6.1 万顶点），大型场景建议先简化碰撞体。
 
 ## 其他说明

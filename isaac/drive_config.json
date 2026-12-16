@@ -12,8 +12,7 @@
       "velocity_rad_s": null,
       "stiffness": 80,
       "damping": 1.8,
-      "velocity_source": "unknown",
-      "coupled_with": null
+      "velocity_source": "unknown"
     },
     {
       "suffix": "arm_joint6",
@@ -25,8 +24,7 @@
       "velocity_rad_s": 3.637266161156183,
       "stiffness": 80,
       "damping": 1.8,
-      "velocity_source": "derived",
-      "coupled_with": null
+      "velocity_source": "derived"
     },
     {
       "suffix": "arm_joint7",
@@ -38,8 +36,7 @@
       "velocity_rad_s": 4.1381756564785555,
       "stiffness": 80,
       "damping": 1.8,
-      "velocity_source": "derived",
-      "coupled_with": null
+      "velocity_source": "derived"
     },
     {
       "suffix": "tf_cmp_joint",
@@ -51,8 +48,7 @@
       "velocity_rad_s": 5.119050696099369,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "tf_cmr_joint",
@@ -64,8 +60,7 @@
       "velocity_rad_s": 4.284783313646079,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "tf_mpr_joint",
@@ -77,8 +72,7 @@
       "velocity_rad_s": 2.2479840765686965,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "tf_pip_joint",
@@ -90,8 +84,7 @@
       "velocity_rad_s": 2.2479840765686965,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "if_mpp_joint",
@@ -103,8 +96,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "derived",
-      "coupled_with": null
+      "velocity_source": "derived"
     },
     {
       "suffix": "if_mpr_joint",
@@ -116,8 +108,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "if_pip_joint",
@@ -129,8 +120,7 @@
       "velocity_rad_s": 3.029891581462156,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "if_dip_joint",
@@ -139,11 +129,10 @@
       "lower_rad": -0.104719755,
       "upper_rad": 1.41371669,
       "effort_nm": 1.5,
-      "velocity_rad_s": 3.029891581462156,
+      "velocity_rad_s": 5.251695719250937,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "derived",
-      "coupled_with": "if_pip_joint"
+      "velocity_source": "measured"
     },
     {
       "suffix": "mf_mpp_joint",
@@ -155,8 +144,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "derived",
-      "coupled_with": null
+      "velocity_source": "derived"
     },
     {
       "suffix": "mf_mpr_joint",
@@ -168,8 +156,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "mf_pip_joint",
@@ -181,8 +168,7 @@
       "velocity_rad_s": 3.029891581462156,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "mf_dip_joint",
@@ -191,11 +177,10 @@
       "lower_rad": -0.104719755,
       "upper_rad": 1.41371669,
       "effort_nm": 1.5,
-      "velocity_rad_s": 3.029891581462156,
+      "velocity_rad_s": 5.251695719250937,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "derived",
-      "coupled_with": "mf_pip_joint"
+      "velocity_source": "measured"
     },
     {
       "suffix": "rf_mpp_joint",
@@ -207,8 +192,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "derived",
-      "coupled_with": null
+      "velocity_source": "derived"
     },
     {
       "suffix": "rf_mpr_joint",
@@ -220,8 +204,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "rf_pip_joint",
@@ -233,8 +216,7 @@
       "velocity_rad_s": 3.029891581462156,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "rf_dip_joint",
@@ -243,11 +225,10 @@
       "lower_rad": -0.104719755,
       "upper_rad": 1.41371669,
       "effort_nm": 1.5,
-      "velocity_rad_s": 3.029891581462156,
+      "velocity_rad_s": 5.251695719250937,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "derived",
-      "coupled_with": "rf_pip_joint"
+      "velocity_source": "measured"
     },
     {
       "suffix": "lf_mpp_joint",
@@ -259,8 +240,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "derived",
-      "coupled_with": null
+      "velocity_source": "derived"
     },
     {
       "suffix": "lf_mpr_joint",
@@ -272,8 +252,7 @@
       "velocity_rad_s": 2.2165681500327987,
       "stiffness": 30,
       "damping": 0.1,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "lf_pip_joint",
@@ -285,8 +264,7 @@
       "velocity_rad_s": 3.029891581462156,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "measured",
-      "coupled_with": null
+      "velocity_source": "measured"
     },
     {
       "suffix": "lf_dip_joint",
@@ -295,11 +273,10 @@
       "lower_rad": -0.104719755,
       "upper_rad": 1.41371669,
       "effort_nm": 1.5,
-      "velocity_rad_s": 3.029891581462156,
+      "velocity_rad_s": 5.251695719250937,
       "stiffness": 20,
       "damping": 0.05,
-      "velocity_source": "derived",
-      "coupled_with": "lf_pip_joint"
+      "velocity_source": "measured"
     }
   ]
 }

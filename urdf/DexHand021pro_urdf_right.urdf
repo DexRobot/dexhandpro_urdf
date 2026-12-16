@@ -374,7 +374,7 @@
     <parent link="r_if_pip_link"/>
     <child link="r_if_dip_link"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="3.02989158"/>
+    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="5.25169572"/>
   </joint>
   <link name="r_if_dip_tac_link">
     <inertial>
@@ -546,7 +546,7 @@
     <parent link="r_mf_pip_link"/>
     <child link="r_mf_dip_link"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="3.02989158"/>
+    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="5.25169572"/>
   </joint>
   <link name="r_mf_dip_tac_link">
     <inertial>
@@ -718,7 +718,7 @@
     <parent link="r_rf_pip_link"/>
     <child link="r_rf_dip_link"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="3.02989158"/>
+    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="5.25169572"/>
   </joint>
   <link name="r_rf_dip_tac_link">
     <inertial>
@@ -890,7 +890,7 @@
     <parent link="r_lf_pip_link"/>
     <child link="r_lf_dip_link"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="3.02989158"/>
+    <limit lower="-0.104719755" upper="1.41371669" effort="1.5" velocity="5.25169572"/>
   </joint>
   <link name="r_lf_dip_tac_link">
     <inertial>

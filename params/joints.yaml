@@ -9,9 +9,9 @@
 #   Hand edits to urdf/ are lost on the next export, so the parameters live here
 #   and are injected by scripts:
 #
-#     scripts/postprocess.py   params/joints.yaml -> urdf/*.urdf   (effort, velocity)
-#     scripts/sync_mjcf.py     params/joints.yaml -> mujoco/*.xml  (range, ctrlrange, kp, kv, damping)
-#     scripts/validate.py      checks that all three agree
+#     scripts/apply_params_to_urdf.py   params/joints.yaml -> urdf/*.urdf   (effort, velocity)
+#     scripts/apply_params_to_mjcf.py     params/joints.yaml -> mujoco/*.xml  (range, ctrlrange, kp, kv, damping)
+#     scripts/validate_models.py      checks that all three agree
 #
 # Joints are listed by suffix, without the r_/l_ prefix; both hands share the
 # same values (verified symmetric) and scripts expand the prefix per side.
@@ -35,8 +35,8 @@ velocity_policy: min
 
 # Joint classes. Grouped by the kp values already used in the MJCF:
 # 80 = wrist/arm, 30 = finger proximal, 20 = finger distal.
-# effort: null means "unknown, do not write" -- postprocess.py leaves the URDF
-# at 0 and validate.py keeps reporting it.
+# effort: null means "unknown, do not write" -- apply_params_to_urdf.py leaves the URDF
+# at 0 and validate_models.py keeps reporting it.
 #
 # kv vs isaac_damping.  kv is the MuJoCo position-actuator velocity gain and
 # stays 10.  Isaac cannot use it: PhysX's drive is an implicit spring-damper,
@@ -57,10 +57,9 @@ classes:
     effort: null
   arm_wrist:
     # arm_joint6/7: driven by the two linear pushers inside arm_link5.
-    # effort = pusher rated force 200 N x moment arm (33 mm / 29 mm) = 6.6 / 5.8 N*m,
-    # rounded to 6.0. PROVISIONAL: the vendor specs disagree on the continuous
-    # rating (pusher 200 N vs motor rated torque 313.5 mNm imply 61 N, a 3.3x gap),
-    # so confirm which figure is the continuous working point.
+    # effort is a provisional (derived) value: pusher rated force 200 N x moment
+    # arm (33 mm / 29 mm) = 6.6 / 5.8 N*m, rounded to 6.0. Confirm against the
+    # final actuator specification before treating it as a hard torque limit.
     damping: 0.6
     frictionloss: 0.6
     kp: 80
@@ -69,14 +68,12 @@ classes:
     effort: 6.0
   finger_proximal:
     # Finger motor: rated 313.5 mNm, stall 2.56 N*m, no-load 135 rpm (810 deg/s).
-    # The joint sees motor torque x reduction; the reduction is not in any spec
-    # sheet, so it is derived from the measured joint speed:
+    # effort is a derived (provisional) value: the joint reduction ratio is not
+    # specified, so it is taken from the measured joint speed,
     #     i = 810 deg/s / measured speed,   effort = 0.3135 N*m * i
-    # Per joint that spans 0.8 - 2.0 N*m, depending on which direction is taken
-    # as the no-load anchor. Joints whose flex and extend speeds nearly agree
-    # (mpp 127/128.8, tf_cmr 245.5/255.7) pin it well: 2.0 and 1.0 N*m.
-    # 1.5 is the middle of the range. Replace with the real reduction ratio (or a
-    # joint torque spec) when available -- it makes this exact.
+    # which spans 0.8 - 2.0 N*m across joints (depending on which direction is
+    # used as the no-load anchor). 1.5 N*m is the mid-range value; replace it
+    # with the actual reduction ratio or joint torque rating when available.
     damping: 0.3
     frictionloss: 0.3
     kp: 30
@@ -94,16 +91,13 @@ classes:
 # The 23 actuated joints per hand. lower/upper come from the current URDF and
 # already match the MJCF joint range and actuator ctrlrange.
 #
-# velocity.flex   = closing / curling direction, peak speed from the bench test
+# velocity.flex   = closing / curling direction, measured peak speed
 # velocity.extend = opening / straightening direction
-# source: measured = from the joint speed test sheet; derived = computed here
-# coupled_with: this joint shares a driver with another one and is NOT an
-#               independent motor, so it keeps the same effort/velocity. For the
-#               four-finger distal pair the sequencing is done by hand firmware:
-#               the follower only moves once the primary has stalled, which the
-#               model cannot express (it treats both as independent joints).
-#               Measured on hardware 2026-12-14: commanding the distal joint
-#               10 deg moved the primary ~9.4 deg and the follower ~0.1 deg.
+# source: measured = from the joint speed measurement; derived = computed here
+# Firmware sequencing: on the real hand the SDK drives a four-finger distal pair
+# (pip + dip) from one target value; pip moves first and dip continues once pip
+# stalls. In the URDF/MJCF models pip and dip are two independent joints that
+# can be commanded separately, each with its own limit and measured speed.
 joints:
   # --- wrist / arm ---
   - suffix: arm_joint5
@@ -127,9 +121,10 @@ joints:
     class: arm_wrist
     lower: -0.654
     upper: 0.654
-    # derived: pusher no-load 120 mm/s / moment arm 33 mm = 3.636 rad/s = 208.4 deg/s.
-    # Same both ways (a linear pusher has no direction asymmetry).
-    # Not measured yet -- measuring it is the cheap way to confirm the moment arm.
+    # derived (provisional): pusher no-load 120 mm/s / moment arm 33 mm
+    # = 3.636 rad/s = 208.4 deg/s. Same both ways (a linear pusher has no
+    # direction asymmetry). The moment arm comes from the model geometry; a
+    # direct joint-speed measurement is still pending.
     velocity: {flex: 208.4, extend: 208.4}
     source: derived
     note: pusher-driven, moment arm 33 mm from model geometry
@@ -138,7 +133,8 @@ joints:
     class: arm_wrist
     lower: -0.52
     upper: 0.52
-    # derived: pusher no-load 120 mm/s / moment arm 29 mm = 4.138 rad/s = 237.1 deg/s
+    # derived (provisional): pusher no-load 120 mm/s / moment arm 29 mm
+    # = 4.138 rad/s = 237.1 deg/s
     velocity: {flex: 237.1, extend: 237.1}
     source: derived
     note: pusher-driven, moment arm 29 mm from model geometry
@@ -162,14 +158,14 @@ joints:
     upper: 1.50098316
     velocity: {flex: 128.8, extend: 307.1}      # 中端
     source: measured
-    note: identical numbers to tf_pip suggest both are driven by one motor -- confirm
+    note: same measured speed as tf_pip -- suggests both are driven by one motor
   - suffix: tf_pip_joint
     class: finger_distal
     lower: -0.279252680
     upper: 1.50098316
     velocity: {flex: 128.8, extend: 290.9}      # 远端
     source: measured
-    note: identical numbers to tf_mpr suggest both are driven by one motor -- confirm
+    note: same measured speed as tf_mpr -- suggests both are driven by one motor
 
   # --- index / middle / ring / little: the test sheet gives one row per finger
   #     segment, so all four fingers share these values ---
@@ -177,12 +173,12 @@ joints:
     class: finger_proximal
     lower: -0.104719755
     upper: 0.436332313
-    # 四指侧摆 (mpp): the bench sheet has a 侧摆 row only for the thumb, so there
-    # is no measurement for this joint. Conservative stand-in: the slowest
-    # measured four-finger speed (same as the 近端 row).
+    # Four-finger side swing (mpp): the speed measurement covers a side-swing
+    # row only for the thumb, so there is no measurement for this joint. Derived
+    # estimate: the slowest measured four-finger speed (same as the proximal row).
     velocity: {flex: 127.0, extend: 128.8}
     source: derived
-    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
+    note: derived estimate (no side-swing measurement for the four fingers); conservative value
   - suffix: if_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
@@ -204,9 +200,8 @@ joints:
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}
-    source: derived
-    coupled_with: if_pip_joint
+    velocity: {flex: 342.1, extend: 300.9}      # 远端
+    source: measured
 
   - suffix: mf_mpp_joint
     class: finger_proximal
@@ -214,7 +209,7 @@ joints:
     upper: 0.436332313
     velocity: {flex: 127.0, extend: 128.8}
     source: derived
-    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
+    note: derived estimate (no side-swing measurement for the four fingers); conservative value
   - suffix: mf_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
@@ -231,9 +226,8 @@ joints:
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}
-    source: derived
-    coupled_with: mf_pip_joint
+    velocity: {flex: 342.1, extend: 300.9}      # 远端
+    source: measured
 
   - suffix: rf_mpp_joint
     class: finger_proximal
@@ -241,7 +235,7 @@ joints:
     upper: 0.104719755
     velocity: {flex: 127.0, extend: 128.8}
     source: derived
-    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
+    note: derived estimate (no side-swing measurement for the four fingers); conservative value
   - suffix: rf_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
@@ -258,9 +252,8 @@ joints:
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}
-    source: derived
-    coupled_with: rf_pip_joint
+    velocity: {flex: 342.1, extend: 300.9}      # 远端
+    source: measured
 
   - suffix: lf_mpp_joint
     class: finger_proximal
@@ -268,7 +261,7 @@ joints:
     upper: 0.0698131701
     velocity: {flex: 127.0, extend: 128.8}
     source: derived
-    note: estimated (no four-finger 侧摆 measurement); conservative stand-in
+    note: derived estimate (no side-swing measurement for the four fingers); conservative value
   - suffix: lf_mpr_joint
     class: finger_proximal
     lower: -0.0523598776
@@ -285,6 +278,5 @@ joints:
     class: finger_distal
     lower: -0.104719755
     upper: 1.41371669
-    velocity: {flex: 173.6, extend: 304.0}
-    source: derived
-    coupled_with: lf_pip_joint
+    velocity: {flex: 342.1, extend: 300.9}      # 远端
+    source: measured

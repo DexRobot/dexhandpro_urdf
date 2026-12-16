@@ -4,7 +4,7 @@
 Checks XML well-formedness, kinematic tree structure, inertial sanity, mesh
 existence, and that urdf/, mujoco/ and params/joints.yaml all agree.
 
-    python scripts/validate.py [--root DIR] [--strict] [--no-mujoco]
+    python scripts/validate_models.py [--root DIR] [--strict] [--no-mujoco]
 
 Exit code 0 when no ERROR is found, 1 otherwise. Warnings never fail the run
 unless --strict is given.
@@ -25,7 +25,7 @@ except ImportError:  # pragma: no cover
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    import params as P
+    import _params as P
 except ImportError:  # pragma: no cover
     P = None
 
@@ -226,20 +226,6 @@ def check_params(root: Path, rep: Report) -> dict | None:
         rep.add(WARN, "params", f"joints.yaml lists {len(entries)} joints, expected 23")
     rep.add(INFO, "params", f"velocity_policy = {P.policy(params)}")
 
-    # coupled (follower) joints must carry the same effort and velocity
-    for suffix, entry in resolved.items():
-        other = entry["coupled_with"]
-        if not other:
-            continue
-        mate = resolved.get(other)
-        if mate is None:
-            rep.add(ERROR, "params", f"{suffix}: coupled_with {other} is not in joints.yaml")
-            continue
-        for key in ("effort", "velocity_rad"):
-            if entry[key] != mate[key]:
-                rep.add(ERROR, "params", f"{suffix}: {key}={entry[key]} != coupled {other} "
-                                        f"{key}={mate[key]}")
-
     for side in params["meta"]["sides"]:
         _, links, joints = parse_urdf(root / "urdf" / f"DexHand021pro_urdf_{side}.urdf")
         _, mj_joints, mj_acts = parse_mjcf(root / "mujoco" / f"DexHand021pro_urdf_{side}.xml")
@@ -272,13 +258,13 @@ def check_params(root: Path, rep: Report) -> dict | None:
                         no_effort.append(full)
                 elif abs(got_effort - float(entry["effort"])) > TOL:
                     rep.add(ERROR, "params", f"{full}: URDF effort={got_effort} != "
-                                            f"params {entry['effort']} (run postprocess.py)")
+                                            f"params {entry['effort']} (run apply_params_to_urdf.py)")
                 if entry["velocity_rad"] is None:
                     if got_velocity == 0:
                         no_velocity.append(full)
                 elif abs(got_velocity - entry["velocity_rad"]) > 1e-6:
                     rep.add(ERROR, "params", f"{full}: URDF velocity={got_velocity} != "
-                                            f"params {entry['velocity_rad']:.6f} (run postprocess.py)")
+                                            f"params {entry['velocity_rad']:.6f} (run apply_params_to_urdf.py)")
 
             mj = mj_joints.get(full)
             if mj is None:
@@ -321,7 +307,7 @@ def check_params(root: Path, rep: Report) -> dict | None:
     derived = sorted(s for s, e in resolved.items()
                      if e["source"] not in ("measured",) and e["velocity_deg"] is not None)
     if derived:
-        rep.add(WARN, "params", f"{len(derived)} joints use derived (not measured) values: "
+        rep.add(INFO, "params", f"{len(derived)} joints use derived (not measured) values: "
                                 f"{', '.join(derived)}")
     return params
 

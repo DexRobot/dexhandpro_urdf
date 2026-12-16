@@ -10,9 +10,9 @@
       <joint damping="0.3" frictionloss="0.3" />
     </default>
     <joint damping="0.1" />
-    <geom contype="1" conaffinity="1" condim="6" friction="3.5 0.25 0.05" solref="0.006 1.0" solimp="0.95 0.995 0.001 0.5 2.0" margin="0.001" gap="0.0005" />
+    <geom contype="1" conaffinity="1" condim="3" friction="3.5 0.25 0.05" solref="0.006 1.0" solimp="0.95 0.995 0.001 0.5 2.0" margin="0.0002" gap="0" />
   </default>
-  <option timestep="0.001" gravity="0 0 -9.81" integrator="implicit" solver="Newton" iterations="160" ls_iterations="180" noslip_iterations="20" impratio="4" />
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="implicit" solver="Newton" iterations="100" ls_iterations="50" noslip_iterations="0" impratio="4" />
   <asset>
     <mesh name="l_arm_link5" file="l_arm_link5.STL" />
     <mesh name="l_arm_link6" file="l_arm_link6.STL" />

@@ -6,10 +6,10 @@ identical to params/joints.yaml, so URDF and MuJoCo parameters cannot drift
 apart. Everything else in the MJCF -- contact excludes, solver options, lights,
 defaults -- is hand-written and left untouched.
 
-    python scripts/sync_mjcf.py                  # dry run
-    python scripts/sync_mjcf.py --write          # apply kinematic/drive values
-    python scripts/sync_mjcf.py --damping        # also write damping/frictionloss
-    python scripts/sync_mjcf.py --damping --prune-classes --write
+    python scripts/apply_params_to_mjcf.py                  # dry run
+    python scripts/apply_params_to_mjcf.py --write          # apply kinematic/drive values
+    python scripts/apply_params_to_mjcf.py --damping        # also write damping/frictionloss
+    python scripts/apply_params_to_mjcf.py --damping --prune-classes --write
 
 By default the damping classes are NOT applied: the MJCF defines arm_dam_fri
 (0.6) and fig_dam_fri (0.3) but nothing references them, so only the root
@@ -187,7 +187,7 @@ def main() -> int:
     if not total:
         print("\nnothing to do -- MJCF already matches params/joints.yaml")
     elif args.write:
-        print(f"\nwrote {total} line(s); run scripts/validate.py to confirm")
+        print(f"\nwrote {total} line(s); run scripts/validate_models.py to confirm")
     else:
         print(f"\ndry run: {total} line(s) would change, re-run with --write to apply")
     if not args.damping:

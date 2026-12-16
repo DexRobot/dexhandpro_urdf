@@ -14,9 +14,9 @@ Two things stand between this package and a usable Isaac import:
    drive_config.json, which carries the stiffness/damping (kp/kv) from
    params/joints.yaml next to the effort and velocity that Isaac will pick up.
 
-    python scripts/make_isaac_urdf.py                # write isaac/
-    python scripts/make_isaac_urdf.py --absolute     # file:// URLs instead of relative
-    python scripts/make_isaac_urdf.py --check        # verify an existing isaac/ dir
+    python scripts/generate_isaac_bundle.py                # write isaac/
+    python scripts/generate_isaac_bundle.py --absolute     # file:// URLs instead of relative
+    python scripts/generate_isaac_bundle.py --check        # verify an existing isaac/ dir
 
 Relative paths are the default: they carry no URL-scheme ambiguity, survive a
 moved checkout, and Isaac resolves them against the URDF's own directory. Use
@@ -33,7 +33,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import params as P  # noqa: E402
+import _params as P  # noqa: E402
 
 MESH_RE = re.compile(r'filename="package://[^"/]+/meshes/(?P<name>[^"]+)"')
 
@@ -97,7 +97,6 @@ def drive_config(params: dict, resolved: dict) -> dict:
             # when kv is large against the finger inertia.  See params/joints.yaml.
             "damping": cls.get("isaac_damping", cls["kv"]),   # not in URDF; set in Isaac
             "velocity_source": entry["source"],
-            "coupled_with": entry["coupled_with"],
         })
     return {
         "note": "effort/velocity also live in the URDF and are read by the Isaac "

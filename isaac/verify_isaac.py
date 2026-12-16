@@ -7,15 +7,20 @@ Run with Isaac Sim's own python (headless by default):
     D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --side left
     D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --visual        # open the GUI
     D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --hold-seconds 5
+    D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --self-collision
 
 What it does:
   1. starts Isaac Sim
   2. imports isaac/DexHand021pro_urdf_<side>.urdf
   3. reports what came in: links, joints, masses, limits, and which attributes
      the importer wrote the URDF effort / velocity limits to
-  4. applies the drive gains from isaac/drive_config.json (stiffness, damping,
+  4. (--self-collision only) turns articulation self-collision on, applies the
+     168 rest-pose exclude pairs from contact_excludes.json as USD filtered
+     pairs, and shrinks PhysX contactOffset/restOffset so adjacent fingers
+     (1 mm apart at rest) collide only when they actually touch
+  5. applies the drive gains from isaac/drive_config.json (stiffness, damping,
      maxForce) and sets every joint target to 0
-  5. holds the zero pose for --hold-seconds and reports the tracking error
+  6. holds the zero pose for --hold-seconds and reports the tracking error
 
 Writes a JSON summary next to this file (verify_report.json) and exits non-zero
 if the articulation did not hold its pose.
@@ -48,6 +53,14 @@ def main() -> int:
                     help="use DirectX 12 instead of Vulkan (--/app/vulkan=false)")
     ap.add_argument("--no-collision", action="store_true",
                     help="disable every collider after import (diagnostic)")
+    ap.add_argument("--self-collision", action="store_true",
+                    help="enable articulation self-collision with the rest-pose "
+                         "excludes and small contact offsets (needed for finger-finger / "
+                         "finger-palm contact; off by default)")
+    ap.add_argument("--contact-offset", type=float, default=0.0002,
+                    help="PhysX contactOffset in metres for --self-collision (default 0.0002)")
+    ap.add_argument("--rest-offset", type=float, default=0.0,
+                    help="PhysX restOffset in metres for --self-collision (default 0.0)")
     ap.add_argument("--out", type=Path, default=HERE / "verify_report.json")
     args = ap.parse_args()
 
@@ -123,16 +136,37 @@ def main() -> int:
         return 2
 
     # Self-collision: the importer's self_collision flag does not always land on
-    # the articulation, and with it on the curling fingers hit the palm and stall
-    # at a wrong angle. Set it explicitly and report what it was.
-    for root in roots:
-        api = PhysxSchema.PhysxArticulationAPI.Get(stage, root.GetPath())
-        if api is None:
-            api = PhysxSchema.PhysxArticulationAPI.Apply(root)
-        attr = api.GetEnabledSelfCollisionsAttr()
-        before = None if attr is None else attr.Get()
-        api.CreateEnabledSelfCollisionsAttr(False)
-        log("self-collision on {}: was {}, set False".format(root.GetPath(), before))
+    # the articulation. Off by default -- enough to check kinematics, drive gains
+    # and gravity holding. On (--self-collision): enabling alone makes the hand
+    # jitter/jam because the rest pose has overlapping parts and PhysX's default
+    # contactOffset treats the 1 mm gap between adjacent fingers as contact, so
+    # setup_self_collision.apply() also filters the 168 exclude pairs and
+    # shrinks contact/rest offsets.
+    self_collision_setup = None
+    if args.self_collision:
+        sys.path.insert(0, str(HERE))
+        import setup_self_collision as SC  # noqa: E402
+        self_collision_setup = SC.apply(
+            stage, side=args.side,
+            contact_offset=args.contact_offset,
+            rest_offset=args.rest_offset,
+            log=log)
+        log("self-collision enabled: {} root(s), {} of {} exclude pairs matched, "
+            "{} collider(s) at contactOffset={} m restOffset={} m".format(
+                len(self_collision_setup["self_collision_roots"]),
+                self_collision_setup["exclude_pairs_matched"],
+                self_collision_setup["exclude_pairs"],
+                self_collision_setup["colliders_tuned"],
+                args.contact_offset, args.rest_offset))
+    else:
+        for root in roots:
+            api = PhysxSchema.PhysxArticulationAPI.Get(stage, root.GetPath())
+            if api is None:
+                api = PhysxSchema.PhysxArticulationAPI.Apply(root)
+            attr = api.GetEnabledSelfCollisionsAttr()
+            before = None if attr is None else attr.Get()
+            api.CreateEnabledSelfCollisionsAttr(False)
+            log("self-collision on {}: was {}, set False".format(root.GetPath(), before))
 
     if args.no_collision:
         count = 0
@@ -304,6 +338,8 @@ def main() -> int:
         "fixed_joints": len(fixed),
         "total_mass_kg": round(total_mass, 4),
         "drives_applied": applied,
+        "self_collision": bool(args.self_collision),
+        "self_collision_setup": self_collision_setup,
         "hold_seconds": args.hold_seconds,
         "max_tracking_error_deg": max_err_deg,
         "max_tracking_error_rad": max_err,

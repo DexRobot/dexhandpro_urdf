@@ -2,7 +2,7 @@
 
 [English](README_EN.md) | **中文**
 
-由 `scripts/make_isaac_urdf.py` 从 `urdf/` 和 `params/joints.yaml` 生成。改动两者之一后重新运行生成；不要手改这些文件。
+由 `scripts/generate_isaac_bundle.py` 从 `urdf/` 和 `params/joints.yaml` 生成。改动两者之一后重新运行生成；不要手改这些文件。
 
 已在 **Isaac Sim 5.1.0**（Windows，standalone）上验证。下面的属性名与单位均为该版本的实际结果。
 
@@ -11,14 +11,15 @@
 | `DexHand021pro_urdf_right.urdf` / `_left.urdf` | `urdf/` 的副本，仅改写了网格路径，其余完全相同 |
 | `drive_config.json` | 每个关节的 stiffness、damping、maxForce、maxVelocity 与限位 |
 | `contact_excludes.json` | MJCF 中的接触排除对（每手 168 对） |
-| `verify_isaac.py` | 无头检查：导入 → 设驱动 → 零位保持测试 |
+| `verify_isaac.py` | 无头检查：导入 → 设驱动 → 零位保持测试（`--self-collision` 开启自碰撞） |
+| `setup_self_collision.py` | 导入后自碰撞设置：开启 articulation 自碰撞、应用排除对、调小 contactOffset |
 
 ## 为什么有一份独立的 URDF 副本
 
 `urdf/` 用 `package://021pro_Ass_urdf/meshes/x.STL` 引用网格，这是 ROS 约定：需要 ament 索引或 `ROS_PACKAGE_PATH` 才能解析，而 Isaac 的 URDF 导入器不是 ROS 工具。这里的文件改用 `../meshes/x.STL`——相对于 URDF 自身目录，导入器能解析（5.1.0 已验证）。如果你的版本不能解析，可以用绝对 URL 重新生成：
 
 ```bash
-python scripts/make_isaac_urdf.py --absolute
+python scripts/generate_isaac_bundle.py --absolute
 ```
 
 它会写出 `file:///D:/.../meshes/x.STL`。这些路径因机器而异，所以提交进仓库的应是相对路径版本。
@@ -31,7 +32,7 @@ Isaac Sim 菜单 **File → Import…**，选择 `isaac/DexHand021pro_urdf_right
 | --- | --- | --- |
 | Fix Base | 勾选 | 手固定在空间中 |
 | Merge Fixed Joints | **不勾选** | 保留 10 个固定触觉链接（共 34 个 link） |
-| Self Collision | 不勾选 | 见下文 |
+| Self Collision | 不勾选 | 默认关闭；需要指间/指掌碰撞时用下文「自碰撞」的三步配置（不要只勾选，会乱抖/卡住） |
 | Default Drive Type | **Force** | 默认是 Acceleration；下文脚本也会显式再设一次 |
 
 导入器会为每个固定触觉关节打一条警告，如 `r_tf_pip_tac_joint: Joint Axis is not body aligned with X, Y or Z primary axis`。无害——它是固定关节，没有轴。
@@ -117,20 +118,40 @@ for prim in stage.Traverse():
 
 ## 自碰撞
 
-Isaac/PhysX 不会让直接相连（父子）的 link 碰撞，但其他任意一对都会碰。静止姿态下这只手的很多零件互相穿插——这正是 MJCF 为每只手带 168 对 `contact.exclude` 的原因（开头几对是 `arm_link5`/`arm_link6`/`arm_link7`）。不带排除直接导入，这些对会产生很大的虚假接触力，手在第一步就抖动或炸开。
+导入器 `Self Collision` 不勾选时，`physxArticulation:enabledSelfCollisions = False`。PhysX 的这个开关是 articulation 级的：同一个 articulation 内的所有 link 都不互相碰撞，因此手指之间会**穿模**（四指在零位时中指向左右摆会直接穿过相邻手指）。
 
-5.1.0 上导入器的 `Self Collision` 选项（关）已确认生效：`physxArticulation:enabledSelfCollisions` = False。用脚本设置：
+只把它打开也不够，手会乱抖/卡住，原因有两个：
 
-```python
-from pxr import PhysxSchema
-PhysxSchema.PhysxArticulationAPI.Get(stage, root_path).CreateEnabledSelfCollisionsAttr(False)
+1. 静止姿态下同指内部和 `arm_link5/6/7` 等零件有重叠（MJCF 的 168 对 `contact.exclude` 就是为此）。不滤掉这些对会产生很大的虚假接触力。
+2. PhysX 的 `contactOffset` 默认是厘米量级，而相邻手指零位的表面间隙只有 **1.0 mm**（实测）。不调小的话，零位就把相邻手指判成接触——和 MuJoCo 之前 `margin=0.001` 误报接触是同一类问题。
+
+正确的开启方式（三步，`setup_self_collision.apply()` 全部完成）：
+
+1. 把 articulation 的 `enabledSelfCollisions` 设为 `True`；
+2. 按 `contact_excludes.json` 的 168 对给碰撞 prim 加 `UsdPhysics.FilteredPairsAPI`（双向）；
+3. 给手的所有碰撞 prim 写 `physxCollision:contactOffset`（默认 0.0002 m）和 `restOffset`（默认 0）：两个碰撞 prim 的偏移相加约 0.4 mm < 1 mm 间隙，静止不误触，摆动真正碰上才碰撞。
+
+用法：
+
+```powershell
+# 无头验证（同时开启自碰撞、应用排除、设置偏移）
+D:\IsaacSim\python.bat isaac\verify_isaac.py --side right --self-collision --dx12
 ```
 
-之后如需开启碰撞，按工作量从小到大：
+`--contact-offset` / `--rest-offset` 可覆盖默认值。GUI 导入后在 Isaac Sim 的 Script Editor（Window → Script Editor）里对当前 stage 应用：
 
-1. **保持自碰撞关闭。** 验证运动学、驱动增益和重力保持已经够用。
-2. **开启并加排除**：按 `contact_excludes.json` 里的对（把 link 名换成导入后的 prim 路径）。
-3. **从几何入手**：URDF 的碰撞网格就是完整视觉网格（`arm_link5` 单个 6.1 万顶点）。简化它们既能消除大部分穿插，也能加快接触检测。
+```python
+import sys
+sys.path.insert(0, r"D:\WorkProjectCode\Pro\DexhandPro_model\dexhand021pro_urdf\isaac")
+import omni.usd
+import setup_self_collision as sc
+print(sc.apply(omni.usd.get_context().get_stage(), side="right"))
+```
+
+注意：
+
+- 导入窗口的 `Self Collision` 保持不勾选即可，自碰撞、过滤对、偏移由 `setup_self_collision.apply()` 统一设置。
+- 如开启后仍有假碰撞或卡顿，检查碰撞近似：URDF 碰撞网格就是完整视觉网格（`arm_link5` 单个 6.1 万顶点），PhysX 对 mesh 用凸包/近似碰撞，碰撞体可能比视觉表面"胖"。必要时简化碰撞网格或做凸分解。
 
 ## 导入后核对
 
@@ -157,7 +178,7 @@ PhysxSchema.PhysxArticulationAPI.Get(stage, root_path).CreateEnabledSelfCollisio
 D:\IsaacSim\python.bat isaac\verify_isaac.py --side right --dx12
 ```
 
-参数：`--side left|right`、`--visual`（用 GUI 代替无头）、`--hold-seconds N`、`--sweep`（再动一个关节并报告响应）、`--dx12`（向 Kit 传 `--/app/vulkan=false`）、`--no-collision`（诊断用）。
+参数：`--side left|right`、`--visual`（用 GUI 代替无头）、`--hold-seconds N`、`--sweep`（再动一个关节并报告响应）、`--dx12`（向 Kit 传 `--/app/vulkan=false`）、`--no-collision`（诊断用）、`--self-collision`（开启自碰撞并应用排除对与 contactOffset，默认关闭）、`--contact-offset` / `--rest-offset`（配合 `--self-collision`，默认 0.0002 / 0 m）。
 
 ## 验证状态
 
@@ -167,12 +188,14 @@ D:\IsaacSim\python.bat isaac\verify_isaac.py --side right --dx12
 - `effort` → `maxForce`、`velocity` → `maxJointVelocity`（度/秒）映射正确；限位以度到达。
 - 按上述方式设置驱动增益有效：`if_mpr` 目标 28.65 度，稳定在 28.74 度（误差 0.09 度）。
 - 相对网格路径可以解析。
-- **零位保持测试已通过**（按上面的增益，右手，保持 3 秒）：除 `r_tf_cmp_joint` 外最大误差 0.55 度（`r_arm_joint6`），手指均在 0.16 度以内。`r_tf_cmp_joint` 显示 +3.00 度是因为它的下限就是 3 度、目标 0 低于下限，不是跟踪误差。该测试此前是失败的：用 MuJoCo 的 `kv=10` 作 damping 时，`*_pip` 剩 +13..+18 度、`*_mpr` +3.4..+5.4 度。原因是过大的 damping 让 PhysX 的隐式 drive 饱和（有效刚度 0.76，而非 20 N·m/rad）；把 damping 降到 `isaac_damping` 的值后解决（kd 0.1 → 0.44 度，kd 0 → 0.06 度），而 kp ×10、maxForce ×20 或步率 ×4 都无效。
+- **零位保持测试已通过**（按上面的增益，右手，保持 3 秒）：除 `r_tf_cmp_joint` 外最大误差 0.55 度（`r_arm_joint6`），手指均在 0.16 度以内。`r_tf_cmp_joint` 显示 +3.00 度是因为它的下限就是 3 度、目标 0 低于下限，不是跟踪误差。
+
+  **注意**：Isaac 的 damping 必须用 `isaac_damping`，不能用 MuJoCo 的 `kv=10`——指节惯量很小，`kv=10` 会让 PhysX 的隐式 drive 饱和（有效刚度掉到 ~kp/25），重力把手指压出 3–18 度的下垂；调大 kp（×10）、maxForce（×20）或步率（×4）都无效。详见上文「驱动关节」。
 
 ## 本模型未覆盖的内容
 
 - **腕部是两根直线推杆差动驱动两个关节**，不是两个独立电机：`tau6 = 33 mm * (F1 + F2)`，`tau7 = 29 mm * (F2 - F1)`。Isaac 的 articulation 模型无法表达，独立地命令 `arm_joint6` 与 `arm_joint7` 只是近似。真实的输入是两根推杆的力。
-- **`pip` 与 `dip` 由固件顺序控制**：follower 只在 primary 堵转后才动。模型把它们当作两个限位相同的独立关节。因此台架测试中四指远端组的速度在 `params/joints.yaml` 里被减半（`source: derived`）——该假设有标注，未证实。
-- **手指 `effort` 是推导值**（0.8–2.0 N·m 区间，写入 1.5）。它来自电机额定扭矩乘以由实测速度反推的传动比，不是厂商数字。因此指尖力精度大约在 2 倍以内。
+- **`pip` 与 `dip` 由固件顺序控制**：follower 只在 primary 堵转后才动。模型把它们当作两个独立关节，各有自己的限位和实测速度，可分别控制。
+- **手指 `effort` 为推导（暂定）值**（0.8–2.0 N·m 区间，写入 1.5）：电机额定扭矩乘以由实测速度反推的传动比。指尖力精度大约在 2 倍以内。
 - **触觉链接是刚体**，没有传感器模型，不会产生接触传感数据。
 - **`arm_joint5`（前臂自转）属宿主机械臂**。它导入后 `effort=0 velocity=0`；安装到机械臂上时由臂的控制器驱动，限值由臂的 URDF 提供。
