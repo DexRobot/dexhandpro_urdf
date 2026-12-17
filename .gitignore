@@ -19,4 +19,5 @@ verify_report.json
 
 # Isaac Sim import output, regenerated when importing isaac/*.urdf
 isaac/DexHand021pro_urdf_*/
-*.usd
+!isaac/*_configured.usd
+_useMethodForMe.txt

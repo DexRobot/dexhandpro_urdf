@@ -6,13 +6,13 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 
 - 每只手 **23 个可动旋转关节**：3 个腕/臂关节（`arm_joint5/6/7`）+ 20 个手指关节（5 指 × 4）
 - 另有 10 个固定触觉链接（`*_tac_link`）
-- 关节限位、力矩（effort）、速度（velocity）均已填入 URDF；驱动增益（kp/kv）在 `params/joints.yaml` 与 `isaac/drive_config.json`
+- 关节限位、力矩（effort）、速度（velocity）均已填入 URDF；驱动增益（kp/kv）在 MuJoCo XML 执行器、`params/joints.yaml` 与 `isaac/drive_config.json` 中
 
 ## 按用途选文件
 
 | 用途 | 用什么 |
 | --- | --- |
-| ROS / RViz / Gazebo | `urdf/` |
+| ROS / RViz | `urdf/`（Gazebo 需自行补 transmission，见下文） |
 | MuJoCo | `mujoco/` |
 | Isaac Sim | `isaac/`（步骤见 [`isaac/README.md`](isaac/README.md)） |
 | 修改力矩 / 速度 / 增益 | `params/joints.yaml` + `scripts/`（见 [`scripts/README.md`](scripts/README.md)） |
@@ -35,12 +35,15 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 ├── mujoco/                              # MuJoCo MJCF（含位置执行器与光源）
 │   ├── DexHand021pro_urdf_right.xml
 │   └── DexHand021pro_urdf_left.xml
-├── isaac/                               # Isaac Sim 导入文件与驱动配置
+├── isaac/                               # Isaac Sim 导入文件、配置脚本与成品 USD
 │   ├── DexHand021pro_urdf_right.urdf    # 网格路径改为相对路径的 URDF
 │   ├── DexHand021pro_urdf_left.urdf
 │   ├── drive_config.json                # 各关节 stiffness / damping / maxForce / maxVelocity
 │   ├── contact_excludes.json            # 自碰撞排除对（每手 168 对）
-│   ├── verify_isaac.py                  # 无头验证脚本：导入 → 设驱动 → 零位保持测试
+│   ├── verify_isaac.py                  # 无头验证/生成脚本：导入 → 自碰撞/驱动 → 零位测试（--save-usd）
+│   ├── setup_self_collision.py          # 导入后自碰撞设置（开自碰撞 / Mesh 碰撞体 / 过滤对 / contactOffset）
+│   ├── DexHand021pro_left_configured.usd   # 配置好的成品资产（左/右手各一，File → Open 可用）
+│   ├── DexHand021pro_right_configured.usd
 │   ├── README.md                        # Isaac 导入与驱动配置清单（中文）
 │   └── README_EN.md                     # 英文版
 ├── params/joints.yaml                   # 参数唯一来源：effort / velocity / kp / kv / 阻尼
@@ -127,15 +130,17 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 # 1. 改 params/joints.yaml
 python scripts/apply_params_to_urdf.py --write     # 注入 urdf/*.urdf（effort / velocity）
 python scripts/apply_params_to_mjcf.py --write       # 同步 mujoco/*.xml（range / ctrlrange / kp / kv）
-python scripts/generate_isaac_bundle.py         # 重新生成 isaac/
+python scripts/generate_isaac_bundle.py         # 更新 isaac/ 的 URDF 副本与 JSON
 python scripts/validate_models.py                # 校验四方一致（URDF / MJCF / config / params）
+# 如需刷新成品 USD（Isaac Sim 5.1.0）：
+# D:\IsaacSim\python.bat isaac\verify_isaac.py --side <left|right> --self-collision --dx12 --save-usd isaac\DexHand021pro_<left|right>_configured.usd
 ```
 
 详见 [`scripts/README.md`](scripts/README.md)。
 
 ## 在 URDF / ROS 中使用
 
-URDF 通过 `package://021pro_Ass_urdf/meshes/...` 引用网格，因此加载它的工具必须能解析这个包：ROS 1 catkin 工作区放在 `ROS_PACKAGE_PATH`，ROS 2 通过 ament 索引。可在 RViz、Gazebo 或任何兼容 URDF 的工具中打开。
+URDF 通过 `package://021pro_Ass_urdf/meshes/...` 引用网格，因此加载它的工具必须能解析这个包：ROS 1 catkin 工作区放在 `ROS_PACKAGE_PATH`，ROS 2 通过 ament 索引。可在 RViz 或任何兼容 URDF 的工具中加载；Gazebo 仿真的限制见下文「Gazebo」。
 
 校验 URDF 的 XML 合法性：
 
@@ -273,7 +278,7 @@ xmllint --noout \
 
 ## 在 Isaac Sim 中使用
 
-`isaac/` 提供 Isaac Sim 可直接导入的模型副本与驱动配置，由 `scripts/generate_isaac_bundle.py` 从 `urdf/` 和 `params/joints.yaml` 生成。
+`isaac/` 提供 Isaac Sim 可直接导入的模型、配置脚本与成品 USD。**最简方式**：在 Isaac Sim 中 **File → Open** 选择 `isaac/DexHand021pro_left_configured.usd`（左）或 `isaac/DexHand021pro_right_configured.usd`（右），自碰撞与驱动增益已写入，可直接使用；下面是从 URDF 手工导入与重新生成的流程。
 
 | 文件 | 说明 |
 | --- | --- |
@@ -281,7 +286,8 @@ xmllint --noout \
 | `isaac/drive_config.json` | 每个关节的 stiffness、damping、maxForce、maxVelocity 与限位 |
 | `isaac/contact_excludes.json` | 自碰撞排除对（取自 MJCF 的 contact exclude，每手 168 对） |
 | `isaac/verify_isaac.py` | 无头验证脚本：导入 → 设驱动 → 零位保持测试（`--self-collision` 开启指间/指掌碰撞） |
-| `isaac/setup_self_collision.py` | 导入后自碰撞设置：开启 articulation 自碰撞、应用过滤对、调小 contactOffset |
+| `isaac/setup_self_collision.py` | 导入后自碰撞设置：开启 articulation 自碰撞、将 Mesh 提升为碰撞体、应用过滤对、调小 contactOffset |
+| `isaac/DexHand021pro_left_configured.usd` / `_right_configured.usd` | 配置好的 Isaac 资产（自碰撞与驱动增益已写入），Isaac Sim 中 File → Open 直接使用；由 `verify_isaac.py --self-collision --save-usd` 在 Isaac Sim 5.1.0 生成，单文件自包含 |
 | `isaac/README.md` / `README_EN.md` | 导入步骤、驱动配置清单、已知限制（中文 / English） |
 
 ### 导入
@@ -290,7 +296,7 @@ Isaac Sim 菜单 **File → Import…**，选择 `isaac/DexHand021pro_urdf_right
 
 - **Fix Base**：勾选（手固定在空间中）
 - **Merge Fixed Joints**：取消勾选（保留 10 个触觉固定关节，共 34 个 link）
-- **Self Collision**：不勾选（需要指间碰撞时用 `setup_self_collision.py` 三步配置，见 `isaac/README.md`「自碰撞」；只勾选会乱抖/卡住）
+- **Self Collision**：不勾选（需要指间碰撞时按 `isaac/README.md`「自碰撞」配置；不要只勾选该项，否则会抖动/卡死）
 - **Default Drive Type**：选 **Force**
 
 ### 关节驱动参数
@@ -309,7 +315,7 @@ URDF `<limit>` 的 `effort` / `velocity` 由导入器映射为 drive 的 `maxFor
 
 注意 USD drive 属性中的角度单位是**度**：`stiffness` 填 `kp / 57.2958`、`damping` 填 `damping / 57.2958`；`targetPosition` 也填度。`arm_joint5` 属机械臂侧，本包不提供 effort/velocity。
 
-无头验证（如遇 Vulkan 启动崩溃，加 `--dx12`）：
+无头验证（如遇 Vulkan 启动崩溃，加 `--dx12`；以下命令以 Isaac Sim 安装在 `D:\IsaacSim` 为例，按实际路径替换）：
 
 ```bash
 D:\IsaacSim\python.bat isaac\verify_isaac.py --side right --dx12

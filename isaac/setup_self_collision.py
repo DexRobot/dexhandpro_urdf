@@ -15,11 +15,15 @@ Turning it on alone makes the hand jitter or jam, for two reasons:
    are only ~1.0 mm apart at the rest pose. Without shrinking the offset,
    neighbouring fingers are treated as touching at rest.
 
-This module applies all three settings:
+This module applies all three settings, plus two importer-specific fixes:
 
   - enable the articulation self-collision;
+  - de-instance the importer's instanceable ``visuals``/``collisions`` references
+    and promote the STL ``Mesh`` prims below the non-geometry ``CollisionAPI``
+    wrapper Xforms to real colliders (``CollisionAPI`` + ``MeshCollisionAPI``
+    ``convexHull``), disabling the wrapper so each link has one collider;
   - add the exclude pairs from ``contact_excludes.json`` as
-    ``UsdPhysics.FilteredPairsAPI`` relationships;
+    ``UsdPhysics.FilteredPairsAPI`` relationships on those colliders;
   - write small ``contactOffset`` / ``restOffset`` (default 0.2 mm / 0) onto
     every collision prim under the articulation.
 

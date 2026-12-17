@@ -11,7 +11,7 @@ DexHand021pro URDF / MJCF 包的参数管理脚本。
 能用，直到下一次导出把它覆盖掉。
 
 `params/joints.yaml` 是这些参数的唯一来源。下面的脚本把它们写进生成的模型文件，
-所以重新导出之后只需要跑一条命令，而不是人工比对 diff。
+所以重新导出后只需重跑脚本即可恢复参数，无需人工比对。
 
 ```
 params/joints.yaml ──apply_params_to_urdf.py──> urdf/*.urdf     (effort, velocity, limits)
@@ -39,9 +39,17 @@ python scripts/generate_isaac_bundle.py --absolute         # 用 file:// URL 代
 python scripts/generate_isaac_bundle.py --check            # 检查现有的 isaac/ 是否有效
 ```
 
-`generate_isaac_bundle.py` 生成 `isaac/`：改了网格路径的 URDF（只有这一点不同），
-加上 `drive_config.json`（stiffness/damping，URDF 带不了的）和
-`contact_excludes.json`。导入步骤与驱动配置清单见 `isaac/README.md`。
+`generate_isaac_bundle.py` 更新 `isaac/` 下的 URDF 副本（只改了网格路径）、
+`drive_config.json`（stiffness/damping，URDF 带不了的）和
+`contact_excludes.json`；它不会重写手写脚本 `verify_isaac.py` /
+`setup_self_collision.py` 以及 `*_configured.usd`。导入步骤与驱动配置清单
+见 `isaac/README.md`。
+
+改了 `params/joints.yaml` 或模型后，如需刷新成品 USD，在 Isaac Sim 5.1.0 上重新运行：
+
+```bash
+D:\IsaacSim\python.bat isaac\verify_isaac.py --side <left|right> --self-collision --dx12 --save-usd isaac\DexHand021pro_<left|right>_configured.usd
+```
 
 所有脚本默认以包根目录（脚本的上一级目录）为目标；对别的 checkout 跑用
 `--root DIR`。`apply_params_to_urdf.py` 和 `apply_params_to_mjcf.py` 默认 dry-run，
@@ -102,9 +110,9 @@ python scripts/generate_isaac_bundle.py --check            # 检查现有的 isa
 机械臂，不属于这只手：
 
 - 两根腕部推杆在它下游，推杆行程 92 mm，而驱动这个关节需要 205 mm
-- 手部的指电机也够不着它
+- 手指电机也无法驱动它
 
-所以它故意留成 `effort=0 velocity=0`。手装到机械臂上之后，由臂的控制器驱动它、
+所以它有意保留为 `effort=0 velocity=0`。手装到机械臂上之后，由臂的控制器驱动它、
 由臂的 URDF 提供限值。`validate_models.py` 把它报为 out of scope 而不是缺值。
 独立的 MJCF 仍然给它留了 position actuator，这样手可以单独摆姿。
 

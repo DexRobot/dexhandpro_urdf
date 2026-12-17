@@ -8,6 +8,7 @@ Run with Isaac Sim's own python (headless by default):
     D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --visual        # open the GUI
     D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --hold-seconds 5
     D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --self-collision
+    D:\\IsaacSim\\python.bat isaac\\verify_isaac.py --self-collision --save-usd isaac\\DexHand021pro_right_configured.usd
 
 What it does:
   1. starts Isaac Sim
@@ -61,6 +62,9 @@ def main() -> int:
                     help="PhysX contactOffset in metres for --self-collision (default 0.0002)")
     ap.add_argument("--rest-offset", type=float, default=0.0,
                     help="PhysX restOffset in metres for --self-collision (default 0.0)")
+    ap.add_argument("--save-usd", type=Path, default=None,
+                    help="save the fully configured stage (self-collision, filtered pairs, "
+                         "contact offsets, drive gains) to this .usd path after the validation run")
     ap.add_argument("--out", type=Path, default=HERE / "verify_report.json")
     args = ap.parse_args()
 
@@ -351,6 +355,30 @@ def main() -> int:
     }
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     log("wrote", args.out)
+
+    # --- save the configured stage (optional) -----------------------------
+    # Must run last: save_as_stage() re-roots the stage context and expires the
+    # prim handles held in `joints`, so nothing may touch them afterwards.
+    if args.save_usd is not None:
+        out_usd = args.save_usd.resolve()
+        out_usd.parent.mkdir(parents=True, exist_ok=True)
+        # Drop the importer's empty world/visuals + world/collisions wrappers:
+        # they carry a dangling internal reference and make the saved USD emit
+        # an "unresolved reference" warning every time it is opened.
+        removed = 0
+        for prim in stage.Traverse():
+            if prim.GetName() != "world":
+                continue
+            for child in list(prim.GetChildren()):
+                if child.GetName() in ("visuals", "collisions") and not child.GetChildren():
+                    stage.RemovePrim(child.GetPath())
+                    removed += 1
+        if removed:
+            log("removed {} empty world wrapper prim(s)".format(removed))
+        if omni.usd.get_context().save_as_stage(str(out_usd)):
+            log("saved configured stage:", out_usd)
+        else:
+            log("save_as_stage failed:", out_usd)
 
     app.close()
     if max_err is None:

@@ -12,8 +12,8 @@ gains do not exist in CAD at all. Editing `urdf/` by hand works until the next
 export overwrites it.
 
 `params/joints.yaml` is the single source of truth for those parameters. The
-scripts below move them into the generated files, so a re-export is followed by
-one command instead of a manual diff review.
+scripts below move them into the generated files, so a re-export only needs the
+script run again — no manual diff review.
 
 ```
 params/joints.yaml ──apply_params_to_urdf.py──> urdf/*.urdf     (effort, velocity, limits)
@@ -41,10 +41,18 @@ python scripts/generate_isaac_bundle.py --absolute         # file:// URLs instea
 python scripts/generate_isaac_bundle.py --check            # verify an existing isaac/
 ```
 
-`generate_isaac_bundle.py` emits `isaac/`: the URDFs with mesh paths Isaac can resolve
-(only that changes), plus `drive_config.json` (stiffness/damping, which URDF
-cannot carry) and `contact_excludes.json`. See `isaac/README_EN.md` for the import
-and drive-setup checklist.
+`generate_isaac_bundle.py` updates the `isaac/` URDF copies (mesh paths only),
+`drive_config.json` (stiffness/damping, which URDF cannot carry) and
+`contact_excludes.json`; it does not rewrite the hand-written scripts
+`verify_isaac.py` / `setup_self_collision.py` or the `*_configured.usd` files.
+See `isaac/README_EN.md` for the import and drive-setup checklist.
+
+After changing `params/joints.yaml` or the model, refresh the configured USDs
+on Isaac Sim 5.1.0 with:
+
+```bash
+D:\IsaacSim\python.bat isaac\verify_isaac.py --side <left|right> --self-collision --dx12 --save-usd isaac\DexHand021pro_<left|right>_configured.usd
+```
 
 All scripts default to the package root (their parent directory); pass
 `--root DIR` to run against another checkout. `apply_params_to_urdf.py` and
@@ -111,7 +119,7 @@ It belongs to the host robot arm, not to the hand:
 
 - the two wrist pushers sit downstream of it, and a pusher has 92 mm of stroke
   while driving this joint would need 205 mm
-- the hand's finger motors cannot reach it either
+- the hand's finger motors cannot drive it either
 
 So it is deliberately left at `effort=0 velocity=0`. Once the hand is bolted onto
 an arm, the arm's controller drives it and the arm's URDF supplies the limits.
