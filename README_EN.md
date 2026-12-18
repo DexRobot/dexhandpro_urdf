@@ -10,17 +10,17 @@ Robot description package for the DexHand021pro left and right hands: URDF model
 
 ## Pick the files by use case
 
-| Use case | What to use |
-| --- | --- |
-| ROS / RViz | `urdf/` (Gazebo needs transmission added — see below) |
-| MuJoCo | `mujoco/` |
-| Isaac Sim | `isaac/` (steps in [`isaac/README_EN.md`](isaac/README_EN.md)) |
+| Use case                       | What to use                                                                            |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| ROS / RViz                     | `urdf/` (Gazebo needs transmission added — see below)                                  |
+| MuJoCo                         | `mujoco/`                                                                              |
+| Isaac Sim                      | `isaac/` (steps in [`isaac/README_EN.md`](isaac/README_EN.md))                         |
 | Edit effort / velocity / gains | `params/joints.yaml` + `scripts/` (see [`scripts/README_EN.md`](scripts/README_EN.md)) |
 
 ## Model Previews
 
-| Right hand | Left hand |
-| --- | --- |
+| Left hand                                                   | Right hand                                                |
+| ----------------------------------------------------------- | --------------------------------------------------------- |
 | ![Right-hand zero-pose preview](docs/images/right_hand.png) | ![Left-hand zero-pose preview](docs/images/left_hand.png) |
 
 Generated from the MuJoCo XML and STL meshes at the zero pose; documentation preview only.
@@ -65,10 +65,10 @@ Generated from the MuJoCo XML and STL meshes at the zero pose; documentation pre
 
 ### Left and right files
 
-| Side | URDF | MuJoCo | Isaac Sim |
-| --- | --- | --- | --- |
+| Side  | URDF                                 | MuJoCo                                | Isaac Sim                             |
+| ----- | ------------------------------------ | ------------------------------------- | ------------------------------------- |
 | Right | `urdf/DexHand021pro_urdf_right.urdf` | `mujoco/DexHand021pro_urdf_right.xml` | `isaac/DexHand021pro_urdf_right.urdf` |
-| Left | `urdf/DexHand021pro_urdf_left.urdf` | `mujoco/DexHand021pro_urdf_left.xml` | `isaac/DexHand021pro_urdf_left.urdf` |
+| Left  | `urdf/DexHand021pro_urdf_left.urdf`  | `mujoco/DexHand021pro_urdf_left.xml`  | `isaac/DexHand021pro_urdf_left.urdf`  |
 
 Side prefixes: right hand `r_`, left hand `l_`.
 
@@ -81,12 +81,12 @@ Each model has 23 actuated revolute joints:
 
 Joints are ordered proximal to distal. Replace `<side>` with `r` or `l`:
 
-| Finger | Proximal to distal joint suffixes |
-| --- | --- |
-| Thumb | `tf_cmp_joint`, `tf_cmr_joint`, `tf_mpr_joint`, `tf_pip_joint` |
-| Index | `if_mpp_joint`, `if_mpr_joint`, `if_pip_joint`, `if_dip_joint` |
+| Finger | Proximal to distal joint suffixes                              |
+| ------ | -------------------------------------------------------------- |
+| Thumb  | `tf_cmp_joint`, `tf_cmr_joint`, `tf_mpr_joint`, `tf_pip_joint` |
+| Index  | `if_mpp_joint`, `if_mpr_joint`, `if_pip_joint`, `if_dip_joint` |
 | Middle | `mf_mpp_joint`, `mf_mpr_joint`, `mf_pip_joint`, `mf_dip_joint` |
-| Ring | `rf_mpp_joint`, `rf_mpr_joint`, `rf_pip_joint`, `rf_dip_joint` |
+| Ring   | `rf_mpp_joint`, `rf_mpr_joint`, `rf_pip_joint`, `rf_dip_joint` |
 | Little | `lf_mpp_joint`, `lf_mpr_joint`, `lf_pip_joint`, `lf_dip_joint` |
 
 For example, the right index finger is `r_if_mpp_joint`, `r_if_mpr_joint`, `r_if_pip_joint`, `r_if_dip_joint`.
@@ -97,13 +97,13 @@ For example, the right index finger is `r_if_mpp_joint`, `r_if_mpr_joint`, `r_if
 
 Listed proximal to distal. URDF `limit lower/upper`, MuJoCo joint `range` and actuator `ctrlrange` are in radians.
 
-| Finger | Joint 1 | Joint 2 | Joint 3 | Joint 4 |
-| --- | --- | --- | --- | --- |
-| Thumb | 3 to 86 deg<br>`0.0523598776` to `1.50098316` rad | -16 to 80 deg<br>`-0.279252680` to `1.39626340` rad | -16 to 86 deg<br>`-0.279252680` to `1.50098316` rad | -16 to 86 deg<br>`-0.279252680` to `1.50098316` rad |
-| Index | -6 to 25 deg<br>`-0.104719755` to `0.436332313` rad | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad |
-| Middle | -25 to 25 deg<br>`-0.436332313` to `0.436332313` rad | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad |
-| Ring | -25 to 6 deg<br>`-0.436332313` to `0.104719755` rad | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad |
-| Little | -25 to 4 deg<br>`-0.436332313` to `0.0698131701` rad | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad |
+| Finger | Joint 1                                              | Joint 2                                             | Joint 3                                             | Joint 4                                             |
+| ------ | ---------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| Thumb  | 3 to 86 deg<br>`0.0523598776` to `1.50098316` rad    | -16 to 80 deg<br>`-0.279252680` to `1.39626340` rad | -16 to 86 deg<br>`-0.279252680` to `1.50098316` rad | -16 to 86 deg<br>`-0.279252680` to `1.50098316` rad |
+| Index  | -6 to 25 deg<br>`-0.104719755` to `0.436332313` rad  | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad              | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad  |
+| Middle | -25 to 25 deg<br>`-0.436332313` to `0.436332313` rad | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad              | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad  |
+| Ring   | -25 to 6 deg<br>`-0.436332313` to `0.104719755` rad  | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad              | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad  |
+| Little | -25 to 4 deg<br>`-0.436332313` to `0.0698131701` rad | -3 to 81 deg<br>`-0.0523598776` to `1.41371669` rad | 0 to 91 deg<br>`0` to `1.58824962` rad              | -6 to 81 deg<br>`-0.104719755` to `1.41371669` rad  |
 
 Wrist/arm joint limits: `arm_joint5` ±3.1 rad, `arm_joint6` ±0.654 rad, `arm_joint7` ±0.52 rad.
 
@@ -111,12 +111,12 @@ Wrist/arm joint limits: `arm_joint5` ±3.1 rad, `arm_joint6` ±0.654 rad, `arm_j
 
 ### Drive parameters
 
-| Joint class | Joints | effort (N·m) | kp (N·m/rad) | kv (N·m·s/rad) |
-| --- | --- | --- | --- | --- |
-| Wrist | `arm_joint6`, `arm_joint7` | 6.0 | 80 | 10 |
-| Finger proximal | `*_mpp`, `*_mpr`, `tf_cmp`, `tf_cmr`, `tf_mpr` | 1.5 | 30 | 10 |
-| Finger distal | `*_pip`, `*_dip`, `tf_pip` | 1.5 | 20 | 10 |
-| Arm side | `arm_joint5` | — | 80 | 10 |
+| Joint class     | Joints                                         | effort (N·m) | kp (N·m/rad) | kv (N·m·s/rad) |
+| --------------- | ---------------------------------------------- | ------------ | ------------ | -------------- |
+| Wrist           | `arm_joint6`, `arm_joint7`                     | 6.0          | 80           | 10             |
+| Finger proximal | `*_mpp`, `*_mpr`, `tf_cmp`, `tf_cmr`, `tf_mpr` | 1.5          | 30           | 10             |
+| Finger distal   | `*_pip`, `*_dip`, `tf_pip`                     | 1.5          | 20           | 10             |
+| Arm side        | `arm_joint5`                                   | —            | 80           | 10             |
 
 - **velocity**: per-joint value (measured or derived, see `source`), written to the URDF `<limit velocity>` (rad/s; the smaller of flexion/extension is used, see `velocity_policy` in `params/joints.yaml`)
 - **kp / kv**: not part of the URDF standard, so they cannot travel with the URDF; they are set on the MuJoCo actuators and must be applied in Isaac Sim from `isaac/drive_config.json` (whose damping is `isaac_damping`, not this `kv` — see "Isaac Sim Usage")
@@ -172,11 +172,11 @@ tools/view.sh side:=right gui:=false
 
 `display.launch.py` arguments:
 
-| Argument | Default | Meaning |
-| --- | --- | --- |
-| `side` | `left` | hand to display: `left` or `right` |
-| `gui` | `true` | start `joint_state_publisher_gui` (draggable joint sliders) |
-| `rviz_config` | `config/display.rviz` | RViz config file to load |
+| Argument      | Default               | Meaning                                                     |
+| ------------- | --------------------- | ----------------------------------------------------------- |
+| `side`        | `left`                | hand to display: `left` or `right`                          |
+| `gui`         | `true`                | start `joint_state_publisher_gui` (draggable joint sliders) |
+| `rviz_config` | `config/display.rviz` | RViz config file to load                                    |
 
 #### Stopping and troubleshooting
 
@@ -280,15 +280,15 @@ xmllint --noout \
 
 `isaac/` provides Isaac Sim-ready model files, setup scripts and ready-to-use USD assets. **Quick start**: in Isaac Sim choose **File → Open** and pick `isaac/DexHand021pro_left_configured.usd` (left) or `isaac/DexHand021pro_right_configured.usd` (right) — self-collision and drive gains are already written. The sections below cover importing from the URDF and regenerating the assets.
 
-| File | Purpose |
-| --- | --- |
-| `isaac/DexHand021pro_urdf_right.urdf` / `_left.urdf` | Identical to `urdf/` except mesh paths: `package://...` replaced by relative `../meshes/...` (Isaac's URDF importer is not a ROS tool and does not resolve `package://`) |
-| `isaac/drive_config.json` | Per-joint stiffness, damping, maxForce, maxVelocity and limits |
-| `isaac/contact_excludes.json` | Self-collision exclude pairs (from the MJCF contact excludes, 168 per hand) |
-| `isaac/verify_isaac.py` | Headless check: import -> drives -> hold test (`--self-collision` enables finger/palm self-collision) |
-| `isaac/setup_self_collision.py` | Post-import self-collision setup: enable articulation self-collision, promote Mesh colliders, apply filtered pairs, shrink contactOffset |
+| File                                                                | Purpose                                                                                                                                                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `isaac/DexHand021pro_urdf_right.urdf` / `_left.urdf`                | Identical to `urdf/` except mesh paths: `package://...` replaced by relative `../meshes/...` (Isaac's URDF importer is not a ROS tool and does not resolve `package://`)                               |
+| `isaac/drive_config.json`                                           | Per-joint stiffness, damping, maxForce, maxVelocity and limits                                                                                                                                         |
+| `isaac/contact_excludes.json`                                       | Self-collision exclude pairs (from the MJCF contact excludes, 168 per hand)                                                                                                                            |
+| `isaac/verify_isaac.py`                                             | Headless check: import -> drives -> hold test (`--self-collision` enables finger/palm self-collision)                                                                                                  |
+| `isaac/setup_self_collision.py`                                     | Post-import self-collision setup: enable articulation self-collision, promote Mesh colliders, apply filtered pairs, shrink contactOffset                                                               |
 | `isaac/DexHand021pro_left_configured.usd` / `_right_configured.usd` | Ready-to-use Isaac assets (self-collision and drive gains baked in) — File → Open directly; generated on Isaac Sim 5.1.0 by `verify_isaac.py --self-collision --save-usd`, self-contained single files |
-| `isaac/README.md` / `README_EN.md` | Import steps, drive setup checklist, known limitations (中文 / English) |
+| `isaac/README.md` / `README_EN.md`                                  | Import steps, drive setup checklist, known limitations (中文 / English)                                                                                                                                |
 
 ### Import
 
@@ -305,11 +305,11 @@ The URDF `<limit>` `effort` / `velocity` are mapped by the importer to the drive
 
 **stiffness (kp) and damping are not part of the URDF standard**, so the importer does not read them — set them after import. The values are in `isaac/drive_config.json` (kp from `params/joints.yaml`; damping is its `isaac_damping`, **not** the MuJoCo `kv`):
 
-| Joint class | Joints | kp (N·m/rad) | damping (N·m·s/rad) | maxForce (N·m) |
-| --- | --- | --- | --- | --- |
-| Wrist | `arm_joint6/7` | 80 | 1.8 | 6.0 |
-| Finger proximal | `*_mpp`, `*_mpr`, `tf_cmp/cmr/mpr` | 30 | 0.1 | 1.5 |
-| Finger distal | `*_pip`, `*_dip`, `tf_pip` | 20 | 0.05 | 1.5 |
+| Joint class     | Joints                             | kp (N·m/rad) | damping (N·m·s/rad) | maxForce (N·m) |
+| --------------- | ---------------------------------- | ------------ | ------------------- | -------------- |
+| Wrist           | `arm_joint6/7`                     | 80           | 1.8                 | 6.0            |
+| Finger proximal | `*_mpp`, `*_mpr`, `tf_cmp/cmr/mpr` | 30           | 0.1                 | 1.5            |
+| Finger distal   | `*_pip`, `*_dip`, `tf_pip`         | 20           | 0.05                | 1.5            |
 
 **Do not use the MuJoCo `kv=10` as damping here**: PhysX's drive is an implicit spring-damper, and with the finger inertia (1e-4 to 2e-5 kg·m²) kv=10 gives a damping ratio ζ = kv/(2√(kp·I)) of ~100–240 — the implicit drive saturates, the effective stiffness drops to ~kp/25, and gravity sags the joints 3–18° at 60 Hz. The damping above is chosen for ζ≈1. See `isaac/README.md`.
 

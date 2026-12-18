@@ -10,17 +10,17 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 
 ## 按用途选文件
 
-| 用途 | 用什么 |
-| --- | --- |
-| ROS / RViz | `urdf/`（Gazebo 需自行补 transmission，见下文） |
-| MuJoCo | `mujoco/` |
-| Isaac Sim | `isaac/`（步骤见 [`isaac/README.md`](isaac/README.md)） |
+| 用途                   | 用什么                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| ROS / RViz             | `urdf/`（Gazebo 需自行补 transmission，见下文）                                  |
+| MuJoCo                 | `mujoco/`                                                                        |
+| Isaac Sim              | `isaac/`（步骤见 [`isaac/README.md`](isaac/README.md)）                          |
 | 修改力矩 / 速度 / 增益 | `params/joints.yaml` + `scripts/`（见 [`scripts/README.md`](scripts/README.md)） |
 
 ## 模型预览
 
-| 右手 | 左手 |
-| --- | --- |
+| 左手                                        | 右手                                       |
+| ------------------------------------------- | ------------------------------------------ |
 | ![右手零位预览](docs/images/right_hand.png) | ![左手零位预览](docs/images/left_hand.png) |
 
 图片由仓库中的 MuJoCo XML 和 STL 网格在零位姿下生成，仅用于文档预览。
@@ -65,10 +65,10 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 
 ### 左右手文件
 
-| 侧 | URDF | MuJoCo | Isaac Sim |
-| --- | --- | --- | --- |
-| 右 | `urdf/DexHand021pro_urdf_right.urdf` | `mujoco/DexHand021pro_urdf_right.xml` | `isaac/DexHand021pro_urdf_right.urdf` |
-| 左 | `urdf/DexHand021pro_urdf_left.urdf` | `mujoco/DexHand021pro_urdf_left.xml` | `isaac/DexHand021pro_urdf_left.urdf` |
+| 侧  | URDF                                 | MuJoCo                                | Isaac Sim                             |
+| --- | ------------------------------------ | ------------------------------------- | ------------------------------------- |
+| 右  | `urdf/DexHand021pro_urdf_right.urdf` | `mujoco/DexHand021pro_urdf_right.xml` | `isaac/DexHand021pro_urdf_right.urdf` |
+| 左  | `urdf/DexHand021pro_urdf_left.urdf`  | `mujoco/DexHand021pro_urdf_left.xml`  | `isaac/DexHand021pro_urdf_left.urdf`  |
 
 模型使用侧别前缀：右手 `r_`，左手 `l_`。
 
@@ -81,13 +81,13 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 
 关节按"近端 → 远端"排列。把 `<side>` 替换为 `r` 或 `l`：
 
-| 手指 | 近端 → 远端关节后缀 |
-| --- | --- |
-| 拇指 | `tf_cmp_joint`、`tf_cmr_joint`、`tf_mpr_joint`、`tf_pip_joint` |
-| 食指 | `if_mpp_joint`、`if_mpr_joint`、`if_pip_joint`、`if_dip_joint` |
-| 中指 | `mf_mpp_joint`、`mf_mpr_joint`、`mf_pip_joint`、`mf_dip_joint` |
+| 手指   | 近端 → 远端关节后缀                                            |
+| ------ | -------------------------------------------------------------- |
+| 拇指   | `tf_cmp_joint`、`tf_cmr_joint`、`tf_mpr_joint`、`tf_pip_joint` |
+| 食指   | `if_mpp_joint`、`if_mpr_joint`、`if_pip_joint`、`if_dip_joint` |
+| 中指   | `mf_mpp_joint`、`mf_mpr_joint`、`mf_pip_joint`、`mf_dip_joint` |
 | 无名指 | `rf_mpp_joint`、`rf_mpr_joint`、`rf_pip_joint`、`rf_dip_joint` |
-| 小指 | `lf_mpp_joint`、`lf_mpr_joint`、`lf_pip_joint`、`lf_dip_joint` |
+| 小指   | `lf_mpp_joint`、`lf_mpr_joint`、`lf_pip_joint`、`lf_dip_joint` |
 
 例如右手食指为 `r_if_mpp_joint`、`r_if_mpr_joint`、`r_if_pip_joint`、`r_if_dip_joint`。
 
@@ -97,13 +97,13 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 
 下表按"近端 → 远端"排列。URDF `limit lower/upper`、MuJoCo joint `range`、MuJoCo 执行器 `ctrlrange` 均为弧度。
 
-| 手指 | 关节 1 | 关节 2 | 关节 3 | 关节 4 |
-| --- | --- | --- | --- | --- |
-| 拇指 | 3 ~ 86°<br>`0.0523598776` ~ `1.50098316` rad | -16 ~ 80°<br>`-0.279252680` ~ `1.39626340` rad | -16 ~ 86°<br>`-0.279252680` ~ `1.50098316` rad | -16 ~ 86°<br>`-0.279252680` ~ `1.50098316` rad |
-| 食指 | -6 ~ 25°<br>`-0.104719755` ~ `0.436332313` rad | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad |
-| 中指 | -25 ~ 25°<br>`-0.436332313` ~ `0.436332313` rad | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad |
-| 无名指 | -25 ~ 6°<br>`-0.436332313` ~ `0.104719755` rad | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad |
-| 小指 | -25 ~ 4°<br>`-0.436332313` ~ `0.0698131701` rad | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad |
+| 手指   | 关节 1                                          | 关节 2                                         | 关节 3                                         | 关节 4                                         |
+| ------ | ----------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| 拇指   | 3 ~ 86°<br>`0.0523598776` ~ `1.50098316` rad    | -16 ~ 80°<br>`-0.279252680` ~ `1.39626340` rad | -16 ~ 86°<br>`-0.279252680` ~ `1.50098316` rad | -16 ~ 86°<br>`-0.279252680` ~ `1.50098316` rad |
+| 食指   | -6 ~ 25°<br>`-0.104719755` ~ `0.436332313` rad  | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad              | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad  |
+| 中指   | -25 ~ 25°<br>`-0.436332313` ~ `0.436332313` rad | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad              | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad  |
+| 无名指 | -25 ~ 6°<br>`-0.436332313` ~ `0.104719755` rad  | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad              | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad  |
+| 小指   | -25 ~ 4°<br>`-0.436332313` ~ `0.0698131701` rad | -3 ~ 81°<br>`-0.0523598776` ~ `1.41371669` rad | 0 ~ 91°<br>`0` ~ `1.58824962` rad              | -6 ~ 81°<br>`-0.104719755` ~ `1.41371669` rad  |
 
 腕/臂关节限位：`arm_joint5` ±3.1 rad，`arm_joint6` ±0.654 rad，`arm_joint7` ±0.52 rad。
 
@@ -111,12 +111,12 @@ DexHand021pro 左右手的机器人描述包：URDF 模型、MuJoCo MJCF 模型�
 
 ### 驱动参数
 
-| 关节类别 | 关节 | effort（N·m） | kp（N·m/rad） | kv（N·m·s/rad） |
-| --- | --- | --- | --- | --- |
-| 腕部 | `arm_joint6`、`arm_joint7` | 6.0 | 80 | 10 |
-| 手指近端 | `*_mpp`、`*_mpr`、`tf_cmp`、`tf_cmr`、`tf_mpr` | 1.5 | 30 | 10 |
-| 手指远端 | `*_pip`、`*_dip`、`tf_pip` | 1.5 | 20 | 10 |
-| 臂侧 | `arm_joint5` | — | 80 | 10 |
+| 关节类别 | 关节                                           | effort（N·m） | kp（N·m/rad） | kv（N·m·s/rad） |
+| -------- | ---------------------------------------------- | ------------- | ------------- | --------------- |
+| 腕部     | `arm_joint6`、`arm_joint7`                     | 6.0           | 80            | 10              |
+| 手指近端 | `*_mpp`、`*_mpr`、`tf_cmp`、`tf_cmr`、`tf_mpr` | 1.5           | 30            | 10              |
+| 手指远端 | `*_pip`、`*_dip`、`tf_pip`                     | 1.5           | 20            | 10              |
+| 臂侧     | `arm_joint5`                                   | —             | 80            | 10              |
 
 - **velocity**：逐关节速度限值（实测或推导，见 `source`），写在 URDF `<limit velocity>` 中（rad/s；弯曲/伸展取较小值，见 `params/joints.yaml` 的 `velocity_policy`）
 - **kp / kv**：不在 URDF 标准内，不能随 URDF 传递；MuJoCo 中已写在执行器上，Isaac Sim 中需按 `isaac/drive_config.json` 设置（其中 damping 用的是 `isaac_damping`，不是这里的 kv，原因见「在 Isaac Sim 中使用」）
@@ -172,11 +172,11 @@ tools/view.sh side:=right gui:=false
 
 `display.launch.py` 参数：
 
-| 参数 | 默认 | 含义 |
-| --- | --- | --- |
-| `side` | `left` | 显示哪只手：`left` 或 `right` |
-| `gui` | `true` | 是否启动 `joint_state_publisher_gui`（可拖动关节滑块） |
-| `rviz_config` | `config/display.rviz` | 加载的 RViz 配置 |
+| 参数          | 默认                  | 含义                                                   |
+| ------------- | --------------------- | ------------------------------------------------------ |
+| `side`        | `left`                | 显示哪只手：`left` 或 `right`                          |
+| `gui`         | `true`                | 是否启动 `joint_state_publisher_gui`（可拖动关节滑块） |
+| `rviz_config` | `config/display.rviz` | 加载的 RViz 配置                                       |
 
 #### 停止与排错
 
@@ -280,15 +280,15 @@ xmllint --noout \
 
 `isaac/` 提供 Isaac Sim 可直接导入的模型、配置脚本与成品 USD。**最简方式**：在 Isaac Sim 中 **File → Open** 选择 `isaac/DexHand021pro_left_configured.usd`（左）或 `isaac/DexHand021pro_right_configured.usd`（右），自碰撞与驱动增益已写入，可直接使用；下面是从 URDF 手工导入与重新生成的流程。
 
-| 文件 | 说明 |
-| --- | --- |
-| `isaac/DexHand021pro_urdf_right.urdf` / `_left.urdf` | 与 `urdf/` 的唯一区别是网格路径：`package://...` 改为相对路径 `../meshes/...`（Isaac 的 URDF 导入器不是 ROS 工具，不解析 `package://`） |
-| `isaac/drive_config.json` | 每个关节的 stiffness、damping、maxForce、maxVelocity 与限位 |
-| `isaac/contact_excludes.json` | 自碰撞排除对（取自 MJCF 的 contact exclude，每手 168 对） |
-| `isaac/verify_isaac.py` | 无头验证脚本：导入 → 设驱动 → 零位保持测试（`--self-collision` 开启指间/指掌碰撞） |
-| `isaac/setup_self_collision.py` | 导入后自碰撞设置：开启 articulation 自碰撞、将 Mesh 提升为碰撞体、应用过滤对、调小 contactOffset |
+| 文件                                                                | 说明                                                                                                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `isaac/DexHand021pro_urdf_right.urdf` / `_left.urdf`                | 与 `urdf/` 的唯一区别是网格路径：`package://...` 改为相对路径 `../meshes/...`（Isaac 的 URDF 导入器不是 ROS 工具，不解析 `package://`）                                  |
+| `isaac/drive_config.json`                                           | 每个关节的 stiffness、damping、maxForce、maxVelocity 与限位                                                                                                              |
+| `isaac/contact_excludes.json`                                       | 自碰撞排除对（取自 MJCF 的 contact exclude，每手 168 对）                                                                                                                |
+| `isaac/verify_isaac.py`                                             | 无头验证脚本：导入 → 设驱动 → 零位保持测试（`--self-collision` 开启指间/指掌碰撞）                                                                                       |
+| `isaac/setup_self_collision.py`                                     | 导入后自碰撞设置：开启 articulation 自碰撞、将 Mesh 提升为碰撞体、应用过滤对、调小 contactOffset                                                                         |
 | `isaac/DexHand021pro_left_configured.usd` / `_right_configured.usd` | 配置好的 Isaac 资产（自碰撞与驱动增益已写入），Isaac Sim 中 File → Open 直接使用；由 `verify_isaac.py --self-collision --save-usd` 在 Isaac Sim 5.1.0 生成，单文件自包含 |
-| `isaac/README.md` / `README_EN.md` | 导入步骤、驱动配置清单、已知限制（中文 / English） |
+| `isaac/README.md` / `README_EN.md`                                  | 导入步骤、驱动配置清单、已知限制（中文 / English）                                                                                                                       |
 
 ### 导入
 
@@ -305,11 +305,11 @@ URDF `<limit>` 的 `effort` / `velocity` 由导入器映射为 drive 的 `maxFor
 
 **stiffness（kp）和 damping 不在 URDF 标准里**，导入器不会读这两项，需导入后自行设置。数值在 `isaac/drive_config.json`（kp 来自 `params/joints.yaml`；damping 用其中的 `isaac_damping`，**不是** MuJoCo 的 `kv`）：
 
-| 关节类别 | 关节 | kp（N·m/rad） | damping（N·m·s/rad） | maxForce（N·m） |
-| --- | --- | --- | --- | --- |
-| 腕部 | `arm_joint6/7` | 80 | 1.8 | 6.0 |
-| 手指近端 | `*_mpp`、`*_mpr`、`tf_cmp/cmr/mpr` | 30 | 0.1 | 1.5 |
-| 手指远端 | `*_pip`、`*_dip`、`tf_pip` | 20 | 0.05 | 1.5 |
+| 关节类别 | 关节                               | kp（N·m/rad） | damping（N·m·s/rad） | maxForce（N·m） |
+| -------- | ---------------------------------- | ------------- | -------------------- | --------------- |
+| 腕部     | `arm_joint6/7`                     | 80            | 1.8                  | 6.0             |
+| 手指近端 | `*_mpp`、`*_mpr`、`tf_cmp/cmr/mpr` | 30            | 0.1                  | 1.5             |
+| 手指远端 | `*_pip`、`*_dip`、`tf_pip`         | 20            | 0.05                 | 1.5             |
 
 **damping 不能用 MuJoCo 的 `kv=10`**：PhysX 的 drive 是隐式弹簧-阻尼，指节惯量只有 1e-4~2e-5 kg·m²，kv=10 的阻尼比 ζ = kv/(2√(kp·I)) 高达 ~100–240，隐式 drive 会饱和——有效刚度掉到 ~kp/25，60 Hz 下重力把关节压出 3–18° 的偏差。上表 damping 按 ζ≈1 取。详见 `isaac/README.md`。
 
